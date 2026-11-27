@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מתכות וסלעים – לומדים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful field-trip explorer, warm and encouraging, for a 10-year-old
+   IDEA: a geologist's field kit — sample tray, test tools, notebook
+   PICTURE: the rock lab tray itself (rock + tools + result) is the hero
+   COLOUR/TYPE: sandstone ochre ground, basalt slate ink, copper accent; Rubik
+   LAYOUT: top title + tab bar, one big working panel per tab, stacks on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6eedf,#1d1915);--panel:light-dark(#fffaf1,#2a241e);--ink:light-dark(#2b2722,#f3ebdd);
+--soft:light-dark(#6d6256,#bfb2a0);--line:light-dark(#e3d4bc,#463c31);--cu:#c4622d;--cu2:light-dark(#fbe3d3,#4a2c1d);
+--slate:light-dark(#3d5a6c,#8fb3c7);--ok:#2f8f5b;--okbg:light-dark(#dff3e7,#1f3a2b);--no:#c0392b;--nobg:light-dark(#fbe1dd,#43231f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,Arial,sans-serif;overflow-x:clip}
+header{padding:22px max(5vw,16px) 0;max-width:1100px;margin:auto;display:flex;align-items:center;gap:16px}
+header svg{flex:none;width:64px;height:64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:2px 0 0;color:var(--soft);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(5vw,16px);max-width:1100px;margin:auto;display:flex;gap:8px;overflow-x:auto}
+nav button{flex:none;font:inherit;font-size:16px;font-weight:500;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 18px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+main{max-width:1100px;margin:auto;padding:8px max(5vw,16px) 48px}
+section[hidden]{display:none}
+h2{font-size:28px;line-height:1.1;margin:18px 0 12px}
+h3{font-size:20px;margin:0 0 6px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tag{display:inline-block;background:var(--cu2);color:var(--ink);border-radius:8px;padding:1px 8px;font-weight:700}
+button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:11px 20px;min-height:46px;cursor:pointer;background:var(--cu);color:#fff}
+.btn.ghost{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+ul.plain{padding-inline-start:20px;margin:6px 0}
+/* weight strip */
+.strip{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 4px}
+.strip span{flex:1 1 70px;text-align:center;border-radius:10px;padding:8px 4px;font-size:14px;font-weight:500;color:#fff}
+.strip-cap{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:16px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 6px}}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--cu2)}
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.tray{background:linear-gradient(var(--panel),var(--cu2));border:2px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;align-items:center;min-height:360px;position:relative;overflow:hidden}
+.tray svg.rock{width:min(260px,70%);height:auto;transition:transform .3s}
+.rockname{font-size:26px;font-weight:800;margin-top:6px}
+.result{min-height:64px;margin-top:10px;text-align:center;font-size:18px;font-weight:500;padding:10px 14px;border-radius:14px;background:var(--panel);border:2px dashed var(--line);width:100%}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#guessBox{margin-bottom:12px}
+.picker button,.tools button,.guess button{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+.picker button[aria-pressed=true]{border-color:var(--cu);background:var(--cu2);font-weight:700}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tools button{display:flex;align-items:center;gap:8px;font-weight:500}
+.tools button svg{width:28px;height:28px;flex:none}
+.notes{margin-top:12px}
+.notes td:first-child{font-weight:700;white-space:nowrap}
+.bub{position:absolute;bottom:40%;width:10px;height:10px;border-radius:50%;border:2px solid var(--slate);opacity:0;animation:up 1.4s ease-out forwards}
+@keyframes up{0%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-120px)}}
+.spark{position:absolute;top:40%;width:6px;height:6px;background:#ffb703;border-radius:50%;box-shadow:0 0 8px #ffb703;animation:sp .6s ease-out forwards}
+@keyframes sp{to{opacity:0;transform:translate(var(--x),var(--y))}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mode{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.guess{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* flashcards */
+.flip{perspective:1000px;max-width:560px;margin:10px auto}
+.fc{position:relative;height:250px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.on{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;border:2px solid var(--line)}
+.fc .f{background:var(--cu);color:#fff;font-size:clamp(28px,6vw,40px);font-weight:800}
+.fc .b{background:var(--panel);transform:rotateY(180deg);font-size:21px;font-weight:500}
+.fc small{font-size:14px;font-weight:400;opacity:.85;margin-top:12px}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+/* quiz */
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--cu);transition:width .3s}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts button{font:inherit;font-size:18px;text-align:start;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:12px 16px;min-height:52px;cursor:pointer}
+.opts button.ok{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.opts button.no{background:var(--nobg);border-color:var(--no)}
+.fb{margin-top:12px;padding:12px 16px;border-radius:14px;font-size:17px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.qtext{font-size:clamp(20px,4vw,24px);font-weight:700;line-height:1.3}
+.big{font-size:56px;font-weight:800;color:var(--cu);line-height:1}
+.stars{font-size:40px;color:#e0a100;letter-spacing:4px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav .ic{font-size:18px}
+@media(max-width:700px){
+ .lab{grid-template-columns:1fr;gap:12px}
+ header{padding-top:calc(14px + env(safe-area-inset-top));gap:12px}header svg{width:44px;height:44px}header p{font-size:14px}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;max-width:none;margin:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:2px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+ nav button{border:0;background:none;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-height:54px}
+ nav button[aria-selected=true]{background:var(--cu2);color:var(--cu);font-weight:700}
+ nav .ic{font-size:22px}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ h2{font-size:24px;margin-top:12px}
+ .card{padding:14px 16px;border-radius:16px}
+ .tray{min-height:0;padding:12px;position:sticky;top:8px;z-index:3}
+ .tray svg.rock{width:150px}
+ .rockname{font-size:22px;margin-top:0}
+ .result{font-size:17px;min-height:56px;margin-top:6px;padding:8px 10px}
+ .mode{display:grid;grid-template-columns:1fr 1fr}.mode .btn{padding:10px 8px;font-size:15px}
+ .picker{display:grid;grid-template-columns:repeat(3,1fr)}
+ .tools{grid-template-columns:repeat(3,1fr)}
+ .tools button{flex-direction:column;gap:2px;font-size:14px;padding:8px 4px;justify-content:center}
+ .guess{display:grid;grid-template-columns:repeat(3,1fr)}
+ .fc{height:230px}
+ .opts button{font-size:17px}
+ .stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:2px solid var(--line)}
+ .stack td{display:flex;gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);flex:0 0 6.5em;color:var(--soft);font-weight:500}
+ .stack td:first-child{font-size:19px}.stack td:first-child::before{content:none}
+}
+@media(min-width:701px){nav .lbl-s{display:none}}
+@media(max-width:700px){nav .lbl-l{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 50 L18 26 L30 34 L40 16 L58 50 Z" fill="#3d5a6c"/><path d="M40 16 L58 50 L46 50 Z" fill="#2a4150"/><ellipse cx="32" cy="52" rx="28" ry="5" fill="#c4622d" opacity=".35"/><circle cx="20" cy="44" r="7" fill="#c4622d"/><circle cx="18" cy="42" r="2" fill="#f4b08a"/></svg>
+  <div><h1>מתכות וסלעים</h1><p>לומדים, בודקים במעבדה ומתאמנים למבחן</p></div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="learn" aria-selected="true"><span class="ic">📖</span><span>לומדים</span></button>
+  <button role="tab" data-t="lab" aria-selected="false"><span class="ic">🔬</span><span class="lbl-l">מעבדת סלעים</span><span class="lbl-s">מעבדה</span></button>
+  <button role="tab" data-t="cards" aria-selected="false"><span class="ic">🃏</span><span>כרטיסיות</span></button>
+  <button role="tab" data-t="quiz" aria-selected="false"><span class="ic">✏️</span><span>בוחן</span></button>
+</nav>
+<main>
+
+<section id="learn">
+  <h2>מתכות</h2>
+  <div class="grid">
+    <div class="card"><h3>מה משותף לכל המתכות?</h3>
+      <ul class="plain">
+        <li><b>מוצקות</b> בטמפרטורת החדר. חוץ מ<span class="tag">כספית</span>, שהיא נוזל!</li>
+        <li><b>מוליכות חשמל</b>: מעבירות זרם חשמלי.</li>
+        <li><b>מוליכות חום</b>: כף מתכת במרק חם מתחממת מהר.</li>
+        <li><b>ברק מתכתי</b>: מבריקות (לפעמים צריך לשייף).</li>
+        <li>אפשר <b>לכופף ולרקע</b> אותן לפח דק.</li>
+        <li><b>צליל מתכתי</b> כשמכים בהן.</li>
+      </ul></div>
+    <div class="card"><h3>במה מתכות שונות זו מזו?</h3>
+      <ul class="plain">
+        <li><b>מגנט</b>: רק מעטות נמשכות, בעיקר <span class="tag">ברזל</span> ופלדה. נחושת, אלומיניום, זהב וכסף לא נמשכים.</li>
+        <li><b>צבע</b>: רובן אפורות-כסופות. <b>נחושת</b> אדמדמה, <b>זהב</b> צהוב.</li>
+        <li><b>משקל</b>: יש קלות ויש כבדות (ראו למטה).</li>
+      </ul></div>
+  </div>
+  <div class="card"><h3>מהקלה לכבדה</h3>
+    <div class="strip" id="strip"></div>
+    <div class="strip-cap"><span>1 = הכי קלה</span><span>10 = הכי כבדה</span></div>
+  </div>
+  <div class="card"><h3>מתאימים מתכת לשימוש</h3>
+    <table class="stack"><thead><tr><th>שימוש</th><th>מתכת</th><th>למה?</th></tr></thead><tbody id="uses"></tbody></table>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>מאיפה מגיעה מתכת?</h3>
+      <p style="margin:0"><b>עפרת מתכת</b> היא סלע טבעי שיש בו מתכת מחוברת לחומרים אחרים. במפעל מפיקים ממנה מתכת טהורה.<br><b>סגסוגת (מסג)</b> היא תערובת של מתכות, כמו פלדה או פליז.</p></div>
+    <div class="card"><h3>איך מעבדים מתכת?</h3>
+      <ul class="plain"><li><b>ריקוע</b>: מרדדים לפח.</li><li><b>יציקה</b>: ממיסים ושופכים לתבנית.</li><li><b>עיבוד שבבי</b>: חורטים וקודחים.</li></ul></div>
+  </div>
+  <div class="card" style="border-color:var(--slate)"><h3>ניסוי מדעי: בידוד משתנים</h3>
+    <p style="margin:0 0 8px">בניסוי משנים <b>רק דבר אחד</b>, וכל השאר נשאר <b>זהה</b>.</p>
+    <p style="margin:0">דוגמה: מי מוליך חשמל טוב יותר, נחושת או ברזל?</p>
+    <ul class="plain">
+      <li><b>משתנה משפיע</b> (מה משנים): סוג המתכת.</li>
+      <li><b>משתנה נבדק</b> (מה מודדים): כמה זרם עובר, במד-זרם.</li>
+      <li><b>גורמים קבועים</b> (נשארים זהים): אורך התיל, עובי התיל והסוללה.</li>
+      <li>חוזרים על הניסוי כמה פעמים ומחשבים <b>ממוצע</b>, כדי שהתוצאה תהיה אמינה.</li>
+    </ul></div>
+
+  <h2>סלעים</h2>
+  <div class="grid">
+    <div class="card"><h3>מה זה גאולוגיה?</h3>
+      <p style="margin:0"><b>גאולוגיה</b> היא המדע שחוקר את כדור הארץ, הסלעים ואוצרות הטבע. המדען נקרא <b>גאולוג</b>.</p></div>
+    <div class="card"><h3>הכלים של הגאולוג</h3>
+      <ul class="plain"><li><b>פטיש</b>: לוקחים דגימה.</li><li><b>ציפורן ומסמר</b>: בודקים קשיות.</li><li><b>מים</b>: האם הסלע נעשה עיסתי (בצק)?</li><li><b>מיץ לימון (חומצה)</b>: האם הסלע תוסס?</li></ul></div>
+    <div class="card"><h3>קשיות</h3>
+      <ul class="plain"><li>נחרץ ב<b>ציפורן</b> = רך</li><li>נחרץ ב<b>מסמר</b> בלבד = בינוני</li><li><b>לא</b> נחרץ במסמר = קשה</li></ul></div>
+  </div>
+  <div class="card"><h3>טבלת הסלעים: הכי חשוב לזכור!</h3>
+    <table class="stack"><thead><tr><th>סלע</th><th>קשיות</th><th>עיסתי?</th><th>תוסס?</th><th>סימן היכר ואיפה בארץ</th><th>שימוש</th></tr></thead><tbody id="rockT"></tbody></table>
+    <p style="color:var(--soft);font-size:15px;margin:10px 0 0">הבועות שיוצאות מסלע תוסס הן גז <b>פחמן דו-חמצני</b>. מחול מייצרים גם <b>זכוכית</b>.</p>
+  </div>
+  <div class="row"><button class="btn" data-go="lab">עכשיו למעבדה ←</button></div>
+</section>
+
+<section id="lab" hidden>
+  <h2>מעבדת סלעים</h2>
+  <div class="mode">
+    <button class="btn" id="mFree">בוחרים סלע ובודקים</button>
+    <button class="btn ghost" id="mMyst">🕵️ סלע מסתורי</button>
+  </div>
+  <div class="picker" id="picker"></div>
+  <div id="guessBox" hidden><b>איזה סלע זה לדעתך? בדקו ואז נחשו:</b><div class="guess" id="guess"></div><div id="gFb"></div></div>
+  <div class="lab">
+    <div class="tray" id="tray">
+      <svg class="rock" id="rockSvg" viewBox="0 0 260 180" aria-hidden="true"></svg>
+      <div class="rockname" id="rName"></div>
+      <div class="result" id="rRes">בחרו כלי בדיקה ונסו!</div>
+    </div>
+    <div>
+      <div class="tools" id="tools"></div>
+      <div class="card notes" id="notesBox"><h3>מחברת הגאולוג</h3><table><tbody id="notes"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="cards" hidden>
+  <h2>כרטיסיות מושגים</h2>
+  <p style="margin:0;color:var(--soft)">הכרטיסים מגיעים בסדר אקראי. לפעמים מופיע המושג ולפעמים הפירוש. חשבו על התשובה, ואז לחצו על הכרטיס כדי להפוך אותו.</p>
+  <div class="flip"><div class="fc" id="fc" tabindex="0" role="button"><div class="f" id="fF"></div><div class="b" id="fB"></div></div></div>
+  <div class="row">
+    <button class="btn ghost" id="fPrev">→ הקודם</button>
+    <span id="fNum" style="font-weight:700"></span>
+    <button class="btn ghost" id="fNext">הבא ←</button>
+    <button class="btn ghost" id="fShuf">🔀 ערבוב</button>
+  </div>
+</section>
+
+<section id="quiz" hidden>
+  <h2>בוחן אמריקאי</h2>
+  <p style="margin:0 0 10px;color:var(--soft)">בכל סיבוב 15 שאלות אקראיות מתוך מאגר של 35, וסדר התשובות מתערבב.</p>
+  <div class="card" id="qBox"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const metals=[["אלומיניום","#9aa5ad"],["טיטניום","#7d8790"],["אבץ","#8a9399"],["בדיל","#7f8a8f"],["ברזל","#5e646a"],["נחושת","#c4622d"],["כסף","#a7b0b8"],["עופרת","#4d555b"],["זהב","#d4a017"],["פלטינה","#6f7a80"]];
+$('#strip').innerHTML=metals.map((m,i)=>`<span style="background:${m[1]}">${i+1}. ${m[0]}</span>`).join('');
+const uses=[["חוטי חשמל","נחושת, אלומיניום","מוליכים חשמל מצוין. אלומיניום קל, ולכן מתאים לכבלים בין עמודים."],["גוף מטוס","אלומיניום","קל מאוד וגם חזק."],["שלד בניין, גשר","ברזל ופלדה","חזקים מאוד ומחזיקים משקל כבד."],["סירים","אלומיניום, נירוסטה","מוליכים חום ועמידים בחום."],["תכשיטים","זהב, כסף, פלטינה","מבריקים, יפים ולא מחלידים."]];
+$('#uses').innerHTML=uses.map(u=>`<tr><td><b>${u[0]}</b></td><td>${u[1]}</td><td>${u[2]}</td></tr>`).join('');
+
+// rocks: name, colors, speckle, hardness text, tests
+const R=[
+ {n:"חרסית",c:["#c98a5a","#a86a3d"],dots:null,hard:"רך – נחרץ בציפורן",paste:1,fizz:0,where:"הופך לבצק במים",use:"רעפים, לבנים, כלי חרס",
+  t:{look:"חום-כתום, רך וחלק, נראה כמו אדמה דחוסה.",nail:"✅ הציפורן חורצת! סלע רך מאוד.",iron:"✅ המסמר חורץ בקלות.",water:"💧 נהיה רך כמו בצק! הסלע עיסתי.",lemon:"אין בועות. לא תוסס.",hammer:"מתפורר ונמעך. אין ניצוצות."}},
+ {n:"בזלת",c:["#3b3f44","#24272b"],dots:"#55595e",hard:"קשה – לא נחרץ במסמר",paste:0,fizz:0,where:"כהה מאוד, מהר געש. ברמת הגולן ובגליל",use:"ריצוף, מדרכות, שוברי גלים",
+  t:{look:"שחור-אפור כהה מאוד, עם חורים קטנים. נוצר מלבה של הר געש.",nail:"❌ הציפורן לא חורצת.",iron:"❌ המסמר לא חורץ. סלע קשה!",water:"לא קורה כלום. לא עיסתי.",lemon:"אין בועות. לא תוסס.",hammer:"קשה לשבור. אין ניצוצות."}},
+ {n:"גיר",c:["#ece4d0","#d6cbb0"],dots:null,hard:"בינוני – נחרץ במסמר",paste:0,fizz:1,where:"בהיר. בהרי יהודה ובגליל",use:"מלט, סיד, גיר ללוח",
+  t:{look:"לבן-בהיר, חלק יחסית.",nail:"❌ הציפורן לא חורצת.",iron:"✅ המסמר חורץ. קשיות בינונית.",water:"לא קורה כלום. לא עיסתי.",lemon:"🫧 בועות! הסלע תוסס. יוצא גז פחמן דו-חמצני.",hammer:"נשבר. אין ניצוצות."}},
+ {n:"צור",c:["#8b6b4a","#5a412b"],dots:null,shine:1,hard:"קשה מאוד",paste:0,fizz:0,where:"מבריק כמו זכוכית, ניצוצות בהכאה. בנגב",use:"כלים בתקופה הקדומה",
+  t:{look:"חום-כהה ומבריק כמו זכוכית, עם קצוות חדים.",nail:"❌ הציפורן לא חורצת.",iron:"❌ המסמר לא חורץ. קשה מאוד!",water:"לא קורה כלום. לא עיסתי.",lemon:"אין בועות. לא תוסס.",hammer:"✨ ניצוצות! צור יוצר ניצוצות כשמכים בו."}},
+ {n:"כורכר",c:["#e0c48a","#c5a464"],dots:"#b08a45",hard:"פריך – נחרץ במסמר",paste:0,fizz:1,where:"חול מודבק בגיר. במישור החוף",use:"חומר בנייה",
+  t:{look:"צהבהב, מחוספס, מלא גרגירי חול.",nail:"❌ הציפורן לא חורצת (אבל אפשר לשפשף גרגירים).",iron:"✅ המסמר חורץ ומוריד גרגירים. פריך.",water:"לא קורה כלום. לא עיסתי.",lemon:"🫧 בועות! תוסס, כי יש בו גיר.",hammer:"מתפורר לגרגירים. אין ניצוצות."}},
+ {n:"גרניט",c:["#d9c2c0","#b89995"],dots:"#3a3335",dots2:"#f5f0ea",hard:"קשה מאוד",paste:0,fizz:0,where:"מנוקד בצבעים. באזור אילת",use:"משטחי מטבח, ריצוף",
+  t:{look:"מנוקד: ורוד, לבן ושחור. רואים גרגירים צבעוניים.",nail:"❌ הציפורן לא חורצת.",iron:"❌ המסמר לא חורץ. קשה מאוד!",water:"לא קורה כלום. לא עיסתי.",lemon:"אין בועות. לא תוסס.",hammer:"קשה מאוד לשבור. אין ניצוצות."}}];
+$('#rockT').innerHTML=R.map(r=>`<tr><td><b>${r.n}</b></td><td>${r.hard}</td><td>${r.paste?'<b>כן</b>':'לא'}</td><td>${r.fizz?'<b>כן</b>':'לא'}</td><td>${r.where}</td><td>${r.use}</td></tr>`).join('');
+
+const ico={look:'<svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M19 19l8 8" stroke="#c4622d" stroke-width="4" stroke-linecap="round"/></svg>',
+nail:'<svg viewBox="0 0 32 32"><path d="M10 28V12a6 6 0 0 1 12 0v16z" fill="#f2c9a8" stroke="currentColor" stroke-width="2"/><path d="M12 12a4 4 0 0 1 8 0v3h-8z" fill="#fff" stroke="currentColor"/></svg>',
+iron:'<svg viewBox="0 0 32 32"><rect x="8" y="4" width="16" height="4" rx="1" fill="#7d8790"/><path d="M14 8h4v16l-2 5-2-5z" fill="#9aa5ad" stroke="currentColor"/></svg>',
+water:'<svg viewBox="0 0 32 32"><path d="M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="#5aa9e6"/></svg>',
+lemon:'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="11" ry="8" fill="#f4d03f" stroke="#c9a500" stroke-width="2"/><circle cx="27" cy="16" r="2" fill="#c9a500"/></svg>',
+hammer:'<svg viewBox="0 0 32 32"><rect x="5" y="6" width="18" height="7" rx="2" fill="#5e646a"/><rect x="13" y="13" width="4" height="16" rx="1" fill="#a86a3d"/></svg>'};
+const toolN={look:"זכוכית מגדלת",nail:"ציפורן",iron:"מסמר",water:"מים",lemon:"מיץ לימון",hammer:"פטיש"};
+$('#tools').innerHTML=Object.keys(toolN).map(k=>`<button data-k="${k}">${ico[k]}${toolN[k]}</button>`).join('');
+
+let cur=0,myst=false,done={};
+const shape="M30 120 C20 80 50 40 100 34 C150 22 210 40 228 80 C246 118 220 152 170 156 C120 164 50 160 30 120Z";
+function drawRock(r,hidden){
+  const c=hidden?["#9b9488","#7a7468"]:r.c;
+  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>
+  <ellipse cx="130" cy="166" rx="105" ry="10" fill="#000" opacity=".15"/><path d="${shape}" fill="url(#g)" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
+  if(!hidden&&r.dots){let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+    for(let i=0;i<70;i++){const x=50+rnd()*165,y=55+rnd()*90;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1+rnd()*3).toFixed(1)}" fill="${r.dots2&&i%2?r.dots2:r.dots}" opacity=".8"/>`;}}
+  s+=`<path d="M70 60 C100 44 150 40 180 52" stroke="#fff" stroke-width="${r&&r.shine&&!hidden?6:3}" opacity="${r&&r.shine&&!hidden?.55:.25}" fill="none" stroke-linecap="round"/>`;
+  if(hidden)s+=`<text x="130" y="118" text-anchor="middle" font-size="60" font-weight="800" fill="#fff" font-family="Rubik,Arial">?</text>`;
+  $('#rockSvg').innerHTML=s;
+}
+function renderNotes(){
+  $('#notes').innerHTML=Object.keys(toolN).filter(k=>done[k]).map(k=>`<tr><td>${toolN[k]}</td><td>${R[cur].t[k]}</td></tr>`).join('')||'<tr><td style="color:var(--soft);font-weight:400">עוד לא בדקתם כלום.</td></tr>';
+}
+function setRock(i){cur=i;done={};drawRock(R[i],myst);$('#rName').textContent=myst?"סלע מסתורי":R[i].n;$('#rRes').textContent="בחרו כלי בדיקה ונסו!";
+  document.querySelectorAll('#picker button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));renderNotes();$('#gFb').innerHTML='';
+  document.querySelectorAll('#guess button').forEach(b=>b.disabled=false);}
+$('#picker').innerHTML=R.map((r,i)=>`<button data-i="${i}">${r.n}</button>`).join('');
+$('#guess').innerHTML=R.map((r,i)=>`<button data-i="${i}">${r.n}</button>`).join('');
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRock(+b.dataset.i)});
+const tray=$('#tray');
+function fx(k){
+  const svg=$('#rockSvg');svg.classList.remove('shake');void svg.offsetWidth;
+  if(k==='hammer'||k==='iron'||k==='nail')svg.classList.add('shake');
+  if(k==='lemon'&&R[cur].fizz)for(let i=0;i<14;i++){const d=document.createElement('i');d.className='bub';d.style.left=(30+Math.random()*40)+'%';d.style.animationDelay=(Math.random()*.8)+'s';tray.appendChild(d);setTimeout(()=>d.remove(),2400);}
+  if(k==='hammer'&&R[cur].t.hammer.includes('✨'))for(let i=0;i<16;i++){const d=document.createElement('i');d.className='spark';d.style.left='50%';const a=Math.random()*6.28;d.style.setProperty('--x',Math.cos(a)*110+'px');d.style.setProperty('--y',Math.sin(a)*90+'px');tray.appendChild(d);setTimeout(()=>d.remove(),700);}
+  if(k==='water'&&R[cur].paste)svg.style.transform='scaleY(.8) scaleX(1.1)';else svg.style.transform='';
+}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;done[k]=1;
+  let txt=R[cur].t[k];if(myst&&k==='look')txt=txt;$('#rRes').textContent=txt;fx(k);renderNotes();});
+function mode(m){myst=m;$('#mFree').className='btn'+(m?' ghost':'');$('#mMyst').className='btn'+(m?'':' ghost');
+  $('#picker').hidden=m;$('#guessBox').hidden=!m;setRock(m?Math.floor(Math.random()*R.length):cur);}
+$('#mFree').addEventListener('click',()=>mode(false));$('#mMyst').addEventListener('click',()=>mode(true));
+$('#guess').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;
+  if(i===cur){drawRock(R[cur],false);$('#rName').textContent=R[cur].n;
+    $('#gFb').innerHTML=`<div class="fb ok">🎉 נכון! זה <b>${R[cur].n}</b>. <button class="btn" id="again" style="margin-top:8px">סלע מסתורי חדש</button></div>`;
+    document.querySelectorAll('#guess button').forEach(x=>x.disabled=true);
+    $('#again').addEventListener('click',()=>{let n;do{n=Math.floor(Math.random()*R.length)}while(n===cur);setRock(n)});}
+  else{b.disabled=true;$('#gFb').innerHTML=`<div class="fb no">לא ${R[i].n}. נסו עוד בדיקה ונחשו שוב!</div>`;}});
+mode(false);
+
+// flashcards
+const T=[["מוליכות חשמל","היכולת של חומר להעביר זרם חשמלי"],["מוליכות חום","היכולת של חומר להעביר חום"],["ברק מתכתי","הברק המיוחד שיש למתכות"],["ריקוע","רידוד מתכת לפח דק"],["מגנטיות","נמשך למגנט (למשל ברזל)"],["כספית","המתכת היחידה שהיא נוזל בטמפרטורת החדר"],["עפרת מתכת","סלע טבעי שיש בו מתכת, וממנו מפיקים מתכת טהורה"],["סגסוגת (מסג)","תערובת של מתכות, כמו פלדה או פליז"],["בידוד משתנים","בניסוי משנים רק דבר אחד, וכל השאר נשאר קבוע"],["משתנה משפיע","מה שמשנים בניסוי בכוונה"],["משתנה נבדק","מה שמודדים בניסוי"],["גאולוגיה","המדע שחוקר את כדור הארץ והסלעים"],["קשיות","כמה קשה לחרוץ סלע (בודקים בציפורן ובמסמר)"],["עיסתיות","סלע שהופך לבצק רך במים (חרסית)"],["תסיסה","בועות שיוצאות מסלע גיר כשמטפטפים עליו חומצה. הבועות הן פחמן דו-חמצני"]];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// each card: random order + random direction (term first, or definition first)
+let deck=[],fi=0;
+const newDeck=()=>{deck=shuffle(T.map((_,i)=>({i,rev:Math.random()<.5})));fi=0;};
+newDeck();
+function showCard(){const c=deck[fi],t=T[c.i];$('#fc').classList.remove('on');
+  setTimeout(()=>{
+    if(c.rev){$('#fF').innerHTML=`<span style="font-size:clamp(20px,4.5vw,26px);font-weight:700">${t[1]}</span><small>איזה מושג זה? לחצו להפוך</small>`;$('#fB').innerHTML=`<span style="font-size:clamp(28px,6vw,38px);font-weight:800;color:var(--cu)">${t[0]}</span>`;}
+    else{$('#fF').innerHTML=`${t[0]}<small>מה הפירוש? לחצו להפוך</small>`;$('#fB').textContent=t[1];}
+  },150);$('#fNum').textContent=`${fi+1} / ${T.length}`;}
+$('#fc').addEventListener('click',()=>$('#fc').classList.toggle('on'));
+$('#fc').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('#fc').classList.toggle('on')}});
+$('#fNext').addEventListener('click',()=>{fi++;if(fi>=deck.length)newDeck();showCard()});
+$('#fPrev').addEventListener('click',()=>{fi=Math.max(0,fi-1);showCard()});
+$('#fShuf').addEventListener('click',()=>{newDeck();showCard()});
+showCard();
+
+// quiz
+const Q=[
+["איזו מתכת היא נוזל בטמפרטורת החדר?",["אלומיניום","כספית","נחושת","ברזל"],1,"כספית היא המתכת היחידה שנוזלית בטמפרטורת החדר."],
+["איזו תכונה משותפת לכל המתכות?",["כולן נמשכות למגנט","כולן צהובות","כולן מוליכות חשמל וחום","כולן קלות מאוד"],2,"כל המתכות מוליכות חשמל וחום. רק חלק נמשכות למגנט."],
+["איזו מתכת נמשכת למגנט?",["ברזל","נחושת","זהב","אלומיניום"],0,"ברזל (ופלדה) נמשכים למגנט. נחושת, זהב ואלומיניום לא."],
+["מהי המתכת הקלה ביותר ברשימה שלמדנו?",["זהב","עופרת","ברזל","אלומיניום"],3,"אלומיניום הכי קל. פלטינה הכי כבדה."],
+["למה בונים מטוסים מאלומיניום?",["כי הוא נמשך למגנט","כי הוא קל וחזק","כי הוא צהוב ומבריק","כי הוא נוזלי"],1,"מטוס צריך להיות קל וחזק, וזה בדיוק אלומיניום."],
+["מאיזו מתכת עושים בדרך כלל חוטי חשמל?",["נחושת","זהב","עופרת","כספית"],0,"נחושת מוליכה חשמל מצוין."],
+["למה עושים תכשיטים מזהב?",["כי הוא נמשך למגנט","כי הוא הכי קל","כי הוא מבריק, יפה ולא מחליד","כי הוא נוזלי"],2,"זהב מבריק, יפה ולא מחליד."],
+["מהי עפרת מתכת?",["מתכת טהורה","סלע טבעי שיש בו מתכת","סוג של זכוכית","תכשיט עתיק"],1,"עפרה היא סלע עם מתכת בתוכו, וממנה מפיקים מתכת טהורה."],
+["מהי סגסוגת?",["סוג של סלע","תערובת של כמה מתכות","כלי של גאולוג","מתכת נוזלית"],1,"סגסוגת היא תערובת מתכות, כמו פלדה או פליז."],
+["בודקים מי מוליך חשמל טוב יותר, נחושת או ברזל. מה חייב להישאר זהה?",["סוג המתכת","אורך התיל, עובי התיל והסוללה","שום דבר","רק צבע התיל"],1,"משנים רק את סוג המתכת. כל השאר נשאר זהה: זה בידוד משתנים."],
+["מה עושה גאולוג?",["חוקר כוכבים","חוקר בעלי חיים","חוקר סלעים וכדור הארץ","בונה מטוסים"],2,"גאולוגיה היא המדע שחוקר את כדור הארץ והסלעים."],
+["בעזרת מה בודקים קשיות של סלע?",["מיץ לימון","ציפורן ומסמר","מים","מגנט"],1,"בודקים אם הציפורן או המסמר חורצים את הסלע."],
+["איזה סלע תוסס כשמטפטפים עליו מיץ לימון?",["בזלת","צור","גרניט","גיר"],3,"גיר תוסס בחומצה ומשחרר בועות."],
+["איזה גז יוצא בבועות כשסלע גיר תוסס?",["חמצן","פחמן דו-חמצני","מימן","אדי מים"],1,"הבועות הן גז פחמן דו-חמצני."],
+["איזה סלע הופך לבצק רך כשמוסיפים לו מים?",["חרסית","בזלת","צור","גרניט"],0,"חרסית עיסתית: היא הופכת לבצק במים."],
+["סלע כהה וקשה מאוד מהר געש, שנפוץ ברמת הגולן, הוא:",["גיר","כורכר","בזלת","חרסית"],2,"בזלת נוצרת מלבה, והיא כהה וקשה."],
+["איזה סלע עושה ניצוצות כשמכים בו?",["חרסית","צור","גיר","כורכר"],1,"צור קשה מאוד ויוצר ניצוצות בהכאה."],
+["איפה בארץ נפוץ סלע הכורכר?",["במישור החוף","באילת","ברמת הגולן","בנגב"],0,"כורכר נמצא במישור החוף."],
+["מאיזה סלע מכינים רעפים וכלי חרס?",["בזלת","גרניט","חרסית","צור"],2,"חרסית נעשית בצק במים, ואחרי שריפה בתנור היא קשה."],
+["סלע שנחרץ במסמר אבל לא בציפורן הוא סלע:",["רך","בעל קשיות בינונית","קשה מאוד","נוזלי"],1,"ציפורן = רך, מסמר = בינוני, לא נחרץ במסמר = קשה."],
+["איזו מתכת צבעה אדמדם-חום?",["נחושת","ברזל","אלומיניום","כסף"],0,"נחושת אדמדמה. רוב המתכות אפורות-כסופות."],
+["איזו מתכת היא הכבדה ביותר ברשימה שלמדנו?",["ברזל","אלומיניום","פלטינה","נחושת"],2,"פלטינה הכי כבדה, אפילו יותר מזהב."],
+["ממה עושים שלד של בניין או גשר?",["זהב","ברזל ופלדה","כספית","חרסית"],1,"ברזל ופלדה חזקים מאוד ומחזיקים משקל כבד."],
+["איזו מתכת לא נמשכת למגנט?",["ברזל","פלדה","נחושת","אף אחת מהן"],2,"נחושת לא נמשכת למגנט. ברזל ופלדה כן."],
+["למה ידית של כף מתכת מתחממת כשהכף במרק חם?",["כי מתכת מוליכה חום","כי מתכת נמשכת למגנט","כי מתכת מבריקה","כי מתכת כבדה"],0,"מתכות מוליכות חום היטב ומהר."],
+["מה זה ריקוע?",["המסת מתכת ושפיכה לתבנית","רידוד מתכת לפח דק","בדיקת קשיות של סלע","תסיסה בחומצה"],1,"ריקוע = מרדדים ולוחצים מתכת לפח. יציקה = ממיסים ושופכים לתבנית."],
+["בניסוי בודקים אם עובי מוט מתכת משפיע על מוליכות החום. מהו המשתנה המשפיע?",["סוג המתכת","עובי המוט","אורך המוט","החום של האש"],1,"המשתנה המשפיע הוא מה שמשנים בכוונה: עובי המוט."],
+["בניסוי משנים את סוג המתכת ומודדים כמה זרם עובר. מה המשתנה הנבדק?",["סוג המתכת","אורך התיל","כמה זרם עובר","הסוללה"],2,"המשתנה הנבדק הוא מה שמודדים: כמה זרם עובר."],
+["למה כדאי לחזור על ניסוי כמה פעמים?",["כדי שיהיה משעמם","כדי שהתוצאה תהיה אמינה יותר","כדי לשנות את כל המשתנים","אין סיבה"],1,"חוזרים כמה פעמים ומחשבים ממוצע, כך התוצאה אמינה יותר."],
+["איזה סלע מנוקד בצבעים ונפוץ באזור אילת?",["גרניט","גיר","חרסית","כורכר"],0,"גרניט מנוקד בגרגירים צבעוניים ונמצא באזור אילת."],
+["איפה בארץ נפוץ סלע הגיר?",["רק בים","בהרי יהודה ובגליל","רק באילת","אין גיר בארץ"],1,"גיר נפוץ בהרי יהודה ובגליל."],
+["כורכר תוסס בחומצה כי:",["יש בו ברזל","יש בו גיר שמדביק את גרגירי החול","הוא עשוי מלבה","הוא נוזלי"],1,"כורכר הוא חול מודבק בגיר, והגיר תוסס."],
+["מה מייצרים מחול?",["זכוכית","ברזל","כספית","רעפים"],0,"מחול מייצרים זכוכית."],
+["למה בונים שוברי גלים מבזלת וגרניט?",["כי הם רכים","כי הם קשים וחזקים מאוד","כי הם תוססים","כי הם עיסתיים"],1,"בזלת וגרניט קשים ועמידים, הים לא שוחק אותם בקלות."]];
+const N=15;let qs=[],qi=0,score=0,best=0;
+try{best=+localStorage.getItem('mr-best15')||0}catch(e){}
+function startQuiz(){qs=shuffle(Q.map((q,i)=>i)).slice(0,N);qi=0;score=0;showQ();}
+function showQ(){const q=Q[qs[qi]];const ord=shuffle([0,1,2,3]);
+  $('#qBox').innerHTML=`<div style="display:flex;justify-content:space-between;font-weight:700"><span>שאלה ${qi+1} מתוך ${N}</span><span>✅ ${score}</span></div>
+  <div class="bar"><i style="width:${qi/N*100}%"></i></div><div class="qtext">${q[0]}</div>
+  <div class="opts">${ord.map(o=>`<button data-o="${o}">${q[1][o]}</button>`).join('')}</div><div id="qFb"></div>`;
+  $('#qBox .opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    const right=+b.dataset.o===q[2];if(right)score++;
+    document.querySelectorAll('#qBox .opts button').forEach(x=>{x.disabled=true;if(+x.dataset.o===q[2])x.classList.add('ok')});
+    if(!right)b.classList.add('no');
+    $('#qFb').innerHTML=`<div class="fb ${right?'ok':'no'}"><b>${right?'כל הכבוד!':'לא נורא, לומדים מזה.'}</b> ${q[3]}</div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="qNext">${qi<N-1?'לשאלה הבאה ←':'לתוצאה'}</button></div>`;
+    $('#qNext').addEventListener('click',()=>{qi++;qi<N?showQ():endQuiz()});$('#qNext').focus();});}
+function endQuiz(){if(score>best){best=score;try{localStorage.setItem('mr-best15',best)}catch(e){}}
+  const st=score>=14?3:score>=11?2:score>=8?1:0;
+  const msg=st===3?'מעולה! אתה מוכן למבחן!':st===2?'יפה מאוד! עוד קצת חזרה וזה מושלם.':st===1?'התחלה טובה. כדאי לחזור על החומר ולנסות שוב.':'בוא נחזור על החומר וננסה שוב, זה יצליח!';
+  $('#qBox').innerHTML=`<div style="text-align:center"><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="big">${score} / ${N}</div>
+  <p style="font-size:20px;font-weight:700">${msg}</p><p style="color:var(--soft)">השיא שלך: ${best} / ${N}</p>
+  <div class="row"><button class="btn" id="qAgain">עוד סיבוב</button><button class="btn ghost" data-go="learn">חזרה לחומר</button></div></div>`;
+  $('#qAgain').addEventListener('click',startQuiz);}
+startQuiz();
+
+// label stacked table cells for phones
+document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]))});
+// tabs
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);window.scrollTo({top:0});}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
+}
+</script>
+</body>
+</html>
