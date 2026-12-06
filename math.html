@@ -68,7 +68,7 @@ details .in ul{padding-inline-start:20px;margin:4px 0 8px}
 .topbar h2{margin:0;font-size:22px;flex:1}
 .pill{background:var(--mk2);border-radius:99px;padding:4px 12px;font-weight:700;font-size:15px}
 .qtext{font-size:clamp(19px,4.2vw,22px);font-weight:500;line-height:1.5}
-.qtext svg{display:block;max-width:100%;height:auto;margin:10px auto}
+.qtext svg,details svg{direction:ltr;display:block;max-width:100%;height:auto;margin:10px auto}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opts.two{grid-template-columns:1fr 1fr}
 .opts button{font:inherit;font-size:20px;text-align:center;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:56px;cursor:pointer}
@@ -226,7 +226,7 @@ function polySVG(n,diagFrom){
   return `<svg viewBox="0 0 180 170" width="180">${s}</svg>`;
 }
 function rectSVG(a,b,ua,ub){
-  const sc=Math.min(220/a,110/b,22),w=a*sc,h=b*sc,x=(300-w)/2,y=14;
+  const sc=Math.min(170/a,110/b,22),w=a*sc,h=b*sc,x=(300-w)/2,y=14;
   return `<svg viewBox="0 0 300 ${h+56}" width="300"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--ac2)" stroke="currentColor" stroke-width="3"/>
   <text x="${150}" y="${y+h+26}" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">${ua}</text>
   <text x="${x-8}" y="${y+h/2+6}" text-anchor="end" font-size="17" font-weight="700" fill="currentColor">${ub}</text></svg>`;
